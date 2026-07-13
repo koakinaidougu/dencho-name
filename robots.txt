@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://koakinaidougu.github.io/dencho-name/sitemap.xml

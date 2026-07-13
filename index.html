@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電子帳簿保存法のファイル名生成＆索引簿ツール｜電帳ネーム(無料・登録不要)</title>
+<meta name="description" content="請求書・領収書PDFに電子帳簿保存法の検索要件を満たすファイル名を1秒で生成。索引簿も自動作成しCSV出力。登録不要・完全無料、データは端末の外に出ません。">
+<link rel="canonical" href="https://koakinaidougu.github.io/dencho-name/">
+<meta property="og:title" content="電子帳簿保存法のファイル名生成＆索引簿ツール｜電帳ネーム">
+<meta property="og:description" content="請求書・領収書PDFに電子帳簿保存法の検索要件を満たすファイル名を1秒で生成。索引簿も自動作成しCSV出力。登録不要・完全無料。">
+<meta property="og:url" content="https://koakinaidougu.github.io/dencho-name/">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "電帳ネーム",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "description": "電子帳簿保存法の検索要件を満たすファイル名を生成し、索引簿も作成できる無料の静的Webツール。",
+  "offers": [
+    { "@type": "Offer", "name": "無料版", "price": "0", "priceCurrency": "JPY" },
+    { "@type": "Offer", "name": "Proアンロックコード", "price": "980", "priceCurrency": "JPY" }
+  ]
+}
+</script>
+</head>
+<body>
+
+<div id="storageWarningBanner" class="banner banner-warn" hidden>
+  この環境ではデータの保存(localStorage)が使えないため、索引簿・Pro機能は利用できません。ファイル名の生成とコピーのみご利用いただけます。
+</div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <span class="logo">電帳ネーム</span>
+    <nav class="header-nav">
+      <a href="guide.html">使い方</a>
+      <button id="openUnlockModalBtn" class="btn btn-outline btn-small" type="button">
+        <span id="proBadgeText">⭐ Pro解除</span>
+      </button>
+      <button id="openSettingsBtn" class="btn btn-outline btn-small" type="button" hidden>設定</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <p class="lead">電子帳簿保存法のファイル名と索引簿を、登録不要・完全ローカルで。データはこの端末の外に出ません。</p>
+
+  <section class="card" aria-labelledby="genHeading">
+    <h1 id="genHeading" class="card-title">ファイル名を生成</h1>
+
+    <div class="mode-tabs">
+      <button id="singleModeTab" class="tab-btn is-active" type="button">1件ずつ</button>
+      <button id="bulkModeTab" class="tab-btn" type="button">一括モード <span class="pro-tag">Pro</span></button>
+    </div>
+
+    <div id="singleModePanel">
+      <form id="genForm" novalidate>
+        <div class="form-row">
+          <label for="dateInput">取引年月日</label>
+          <input type="date" id="dateInput" name="date" required>
+          <span class="error-msg" id="dateError"></span>
+        </div>
+        <div class="form-row">
+          <label for="amountInput">取引金額(円)</label>
+          <input type="text" id="amountInput" name="amount" inputmode="numeric" placeholder="例: 110000" required>
+          <span class="error-msg" id="amountError"></span>
+        </div>
+        <div class="form-row">
+          <label for="vendorInput">取引先名</label>
+          <input type="text" id="vendorInput" name="vendor" list="vendorList" placeholder="例: 株式会社サンプル" required>
+          <datalist id="vendorList"></datalist>
+          <span class="error-msg" id="vendorError"></span>
+        </div>
+        <div class="form-row">
+          <label for="docTypeSelect">書類種別</label>
+          <select id="docTypeSelect" name="docType">
+            <option value="請求書" selected>請求書</option>
+            <option value="領収書">領収書</option>
+            <option value="見積書">見積書</option>
+            <option value="納品書">納品書</option>
+            <option value="契約書">契約書</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="extInput">拡張子</label>
+          <input type="text" id="extInput" name="ext" value="pdf" maxlength="10">
+          <span class="error-msg" id="extError"></span>
+        </div>
+      </form>
+
+      <div class="result-box">
+        <code id="resultOutput" class="is-placeholder">入力するとここにファイル名が表示されます</code>
+        <button id="copyBtn" class="btn btn-outline btn-small" type="button">コピー</button>
+      </div>
+
+      <div class="form-actions">
+        <button id="addToLedgerBtn" class="btn btn-primary" type="button">生成して索引簿に追加</button>
+        <button id="clearFormBtn" class="btn btn-text" type="button">クリア</button>
+      </div>
+    </div>
+
+    <div id="bulkModePanel" hidden>
+      <p class="pro-locked-note">一括モードはPro機能です。<a href="#proPitchSection">Proについて見る</a></p>
+      <div id="bulkModeInner" hidden>
+        <input type="file" id="bulkFileInput" multiple>
+        <p class="hint">複数ファイルを選択すると、ファイルごとに新しいファイル名を作成できます(ファイルの中身は読み取りません)。「この名前で保存」を押すたびにブラウザのダウンロード許可が必要な場合があります。</p>
+        <table class="data-table">
+          <thead>
+            <tr><th>元ファイル名</th><th>取引年月日</th><th>取引金額</th><th>取引先</th><th>書類種別</th><th>新ファイル名</th><th>操作</th></tr>
+          </thead>
+          <tbody id="bulkTableBody"></tbody>
+        </table>
+        <button id="bulkAddAllBtn" class="btn btn-primary btn-small" type="button">全行を索引簿に追加</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ledgerHeading">
+    <h2 id="ledgerHeading" class="card-title">索引簿</h2>
+    <div class="ledger-toolbar">
+      <span id="ledgerCount" class="ledger-count"></span>
+      <button id="exportCsvBtn" class="btn btn-outline btn-small" type="button">CSV出力</button>
+      <span id="ledgerFilters" class="ledger-filters" hidden>
+        <select id="ledgerFilterYm"><option value="">すべての年月</option></select>
+        <input type="text" id="ledgerFilterVendor" placeholder="取引先で絞り込み">
+      </span>
+    </div>
+    <div id="freeLimitBanner" class="banner banner-info" hidden>
+      無料版の保存上限(30件)に達しました。ファイル名の生成・コピー・CSV出力は引き続き無料でご利用いただけます。<a href="#proPitchSection">無制限にするには</a>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr><th>#</th><th>取引年月日</th><th>取引金額</th><th>取引先</th><th>書類種別</th><th>ファイル名</th><th>操作</th></tr>
+        </thead>
+        <tbody id="ledgerTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="proPitchSection" class="card" aria-labelledby="proHeading">
+    <h2 id="proHeading" class="card-title">Proでできること</h2>
+    <table class="compare-table">
+      <thead><tr><th></th><th>無料版</th><th>Pro(¥980 買い切り)</th></tr></thead>
+      <tbody>
+        <tr><td>ファイル名生成・コピー</td><td>◯ 無制限</td><td>◯ 無制限</td></tr>
+        <tr><td>索引簿の保存</td><td>30件まで</td><td>◯ 無制限</td></tr>
+        <tr><td>CSV出力</td><td>◯</td><td>◯</td></tr>
+        <tr><td>取引先マスタ・サジェスト</td><td>−</td><td>◯</td></tr>
+        <tr><td>ファイル名パターン編集</td><td>−</td><td>◯</td></tr>
+        <tr><td>一括リネームモード</td><td>−</td><td>◯</td></tr>
+        <tr><td>索引簿の絞り込み</td><td>−</td><td>◯</td></tr>
+        <tr><td>バックアップ(JSON入出力)</td><td>−</td><td>◯</td></tr>
+      </tbody>
+    </table>
+    <div class="pro-actions">
+      <a id="buyBoothLink" class="btn btn-primary" href="https://koakinaidougu.booth.pm/items/8611552" target="_blank" rel="noopener">BOOTHで購入(¥980)</a>
+      <button id="enterCodeLink" class="btn btn-text" type="button">購入済みの方はこちら(コード入力)</button>
+    </div>
+  </section>
+
+  <section class="card seo-text">
+    <h2 class="card-title">ファイル名方式と索引簿方式とは</h2>
+    <p>電子帳簿保存法では、電子取引でやり取りした請求書・領収書などのデータについて「取引年月日・取引金額・取引先」で検索できる状態にしておく必要があります。国税庁が示す対応方法の代表例が、規則的なファイル名を付ける方法と、索引簿(一覧表)を作成する方法の2つです。本ツールはこの2つを、入力するだけでその場で作成できます。詳しい解説は<a href="guide.html">使い方ガイド</a>をご覧ください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p class="disclaimer">本ツールは税務助言ではありません。要件の詳細は国税庁サイトまたは税理士にご確認ください。</p>
+  <p class="privacy">入力データはすべてお使いのブラウザ内(localStorage)に保存され、外部には送信されません。</p>
+  <nav class="sister-links">
+    <span>姉妹ツール:</span>
+    <a href="https://koakinaidougu.github.io/kakekomi-henkan/" target="_blank" rel="noopener">カケコミ変換(明細CSV→会計ソフト変換)</a>
+    <a href="https://koakinaidougu.github.io/sugu-seikyu/" target="_blank" rel="noopener">スグ請求(請求書作成)</a>
+  </nav>
+</footer>
+
+<!-- Proアンロックモーダル -->
+<div id="unlockModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="unlockModalTitle">
+  <div class="modal-content">
+    <button class="modal-close" id="closeUnlockModalBtn" type="button" aria-label="閉じる">×</button>
+    <h2 id="unlockModalTitle">Proアンロックコードを入力</h2>
+    <p class="hint">BOOTHでご購入いただいたコード(例: DN-XXXXX-XXXXX)を入力してください。</p>
+    <input type="text" id="unlockCodeInput" placeholder="DN-XXXXX-XXXXX">
+    <span class="error-msg" id="unlockError"></span>
+    <div class="form-actions">
+      <button id="unlockSubmitBtn" class="btn btn-primary" type="button">解除する</button>
+    </div>
+    <p class="hint">まだお持ちでない方は <a id="unlockBoothLink" href="https://koakinaidougu.booth.pm/items/8611552" target="_blank" rel="noopener">BOOTHで購入(¥980)</a></p>
+  </div>
+</div>
+
+<!-- Pro設定モーダル -->
+<div id="settingsModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal-content modal-wide">
+    <button class="modal-close" id="closeSettingsModalBtn" type="button" aria-label="閉じる">×</button>
+    <h2 id="settingsModalTitle">設定(Pro)</h2>
+    <div class="mode-tabs">
+      <button id="tabPatternBtn" class="tab-btn is-active" type="button">ファイル名パターン</button>
+      <button id="tabVendorsBtn" class="tab-btn" type="button">取引先マスタ</button>
+      <button id="tabBackupBtn" class="tab-btn" type="button">バックアップ</button>
+    </div>
+
+    <div id="patternPanel">
+      <div class="form-row">
+        <label>並び順</label>
+        <div class="order-selects">
+          <select id="orderSelect1"></select>
+          <select id="orderSelect2"></select>
+          <select id="orderSelect3"></select>
+          <select id="orderSelect4"></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="separatorSelect">区切り文字</label>
+        <select id="separatorSelect">
+          <option value="_">アンダースコア( _ )</option>
+          <option value="-">ハイフン( - )</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="dateFormatSelect">日付形式</label>
+        <select id="dateFormatSelect">
+          <option value="YYYYMMDD">YYYYMMDD(例: 20260706)</option>
+          <option value="YYYY-MM-DD">YYYY-MM-DD(例: 2026-07-06)</option>
+        </select>
+      </div>
+      <p>プレビュー: <code id="patternPreview"></code></p>
+      <span class="error-msg" id="patternError"></span>
+      <button id="savePatternBtn" class="btn btn-primary btn-small" type="button">保存</button>
+    </div>
+
+    <div id="vendorsPanel" hidden>
+      <table class="data-table">
+        <thead><tr><th>取引先名</th><th>使用回数</th><th>操作</th></tr></thead>
+        <tbody id="vendorTableBody"></tbody>
+      </table>
+    </div>
+
+    <div id="backupPanel" hidden>
+      <p class="hint">設定・索引簿・取引先マスタをまとめてバックアップ/復元できます。</p>
+      <button id="exportBackupBtn" class="btn btn-outline btn-small" type="button">JSONをエクスポート</button>
+      <label class="btn btn-outline btn-small file-btn">
+        JSONをインポート
+        <input type="file" id="importBackupInput" accept="application/json">
+      </label>
+      <span id="backupMessage" class="hint"></span>
+
+      <hr class="modal-divider">
+      <p class="hint">Proアンロックコードを取り消し、無料版の状態に戻します。索引簿や取引先マスタなどのデータは削除されません。</p>
+      <button id="revertProBtn" class="btn btn-text btn-small" type="button">Proを解除して無料版に戻す</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
